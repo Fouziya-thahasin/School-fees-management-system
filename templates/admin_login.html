@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Greenfield School</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body admin-auth-body">
+    <div class="auth-bg admin-auth-bg"></div>
+    <div class="auth-box admin-auth-box">
+        <a href="{{ url_for('index') }}" class="back-link">← Back to Home</a>
+        <div class="auth-icon">🛡️</div>
+        <h2 class="auth-title">Admin Login</h2>
+        <p class="auth-sub">Restricted to authorized personnel only</p>
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        <form method="POST">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Admin username" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Admin password" required>
+            </div>
+            <button type="submit" class="btn btn-admin btn-full">Login</button>
+        </form>
+    </div>
+</body>
+</html>

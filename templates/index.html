@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenfield School - Fee Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="home-body">
+    <div class="home-bg"></div>
+    <div class="home-container">
+        <div class="home-header">
+            <div class="school-logo">🏫</div>
+            <h1 class="school-name">Greenfield Public School</h1>
+            <p class="school-tagline">Fee Management Portal</p>
+            <div class="divider-line"></div>
+            <p class="home-desc">Manage school fees securely and efficiently. Students can view their dues and make payments. Administrators can manage records and monitor collections.</p>
+        </div>
+        <div class="portal-cards">
+            <a href="{{ url_for('student_login') }}" class="portal-card student-card">
+                <div class="card-icon">🎓</div>
+                <h2>Student Portal</h2>
+                <p>View your fees, make payments, and download receipts.</p>
+                <span class="card-btn student-btn">Login as Student →</span>
+            </a>
+            <a href="{{ url_for('admin_login') }}" class="portal-card admin-card">
+                <div class="card-icon">🛡️</div>
+                <h2>Admin Panel</h2>
+                <p>Manage students, fee structures, and view all transactions.</p>
+                <span class="card-btn admin-btn">Login as Admin →</span>
+            </a>
+        </div>
+        <footer class="home-footer">
+            <p>© 2024 Greenfield Public School. All rights reserved.</p>
+        </footer>
+    </div>
+</body>
+</html>

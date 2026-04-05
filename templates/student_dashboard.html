@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Greenfield School</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="dash-body">
+    <nav class="navbar student-navbar">
+        <div class="nav-brand">🏫 Greenfield School</div>
+        <div class="nav-user">
+            <span>👤 {{ student.name }}</span>
+            <a href="{{ url_for('student_logout') }}" class="btn btn-logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dash-container">
+        <div class="dash-welcome">
+            <h2>Welcome, {{ student.name.split()[0] }}! 👋</h2>
+            <p>Grade {{ student.grade }} – Section {{ student.section }} &nbsp;|&nbsp; ID: {{ student.student_id }}</p>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card stat-blue">
+                <div class="stat-num">{{ fees|length }}</div>
+                <div class="stat-label">Total Fees</div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-num">{{ paid_fee_ids|length }}</div>
+                <div class="stat-label">Paid</div>
+            </div>
+            <div class="stat-card stat-red">
+                <div class="stat-num">{{ fees|length - paid_fee_ids|length }}</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card stat-gold">
+                <div class="stat-num">₹{{ "{:,.0f}".format(payments|sum(attribute='amount_paid')) }}</div>
+                <div class="stat-label">Total Paid</div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h3 class="section-title">📋 Fee Details</h3>
+            {% if fees %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Fee Type</th>
+                            <th>Amount</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fee in fees %}
+                        <tr>
+                            <td><strong>{{ fee.fee_type }}</strong></td>
+                            <td>₹{{ "{:,.2f}".format(fee.amount) }}</td>
+                            <td>{{ fee.due_date or '—' }}</td>
+                            <td>
+                                {% if fee.id in paid_fee_ids %}
+                                <span class="badge badge-success">✅ Paid</span>
+                                {% else %}
+                                <span class="badge badge-danger">⏳ Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if fee.id not in paid_fee_ids %}
+                                <button class="btn btn-sm btn-pay" onclick="openPayModal({{ fee.id }}, '{{ fee.fee_type }}', {{ fee.amount }})">Pay Now</button>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-msg">No fee structure defined for your grade yet. Contact the administrator.</p>
+            {% endif %}
+        </div>
+
+        <div class="section-card">
+            <h3 class="section-title">🧾 Payment History</h3>
+            {% if payments %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Receipt No.</th>
+                            <th>Fee Type</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Mode</th>
+                            <th>Download</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr>
+                            <td><code>{{ payment.receipt_number }}</code></td>
+                            <td>{{ payment.fee_structure.fee_type }}</td>
+                            <td>₹{{ "{:,.2f}".format(payment.amount_paid) }}</td>
+                            <td>{{ payment.payment_date.strftime('%d %b %Y') }}</td>
+                            <td><span class="badge badge-info">{{ payment.payment_mode }}</span></td>
+                            <td>
+                                <a href="{{ url_for('download_receipt', payment_id=payment.id) }}" class="btn btn-sm btn-receipt">⬇ Receipt</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-msg">No payments made yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="payModal">
+        <div class="modal-box">
+            <h3 class="modal-title">💳 Confirm Payment</h3>
+            <div class="modal-info">
+                <p><strong>Fee Type:</strong> <span id="modal-fee-type"></span></p>
+                <p><strong>Amount:</strong> ₹<span id="modal-amount"></span></p>
+            </div>
+            <form method="POST" action="{{ url_for('pay_fee') }}">
+                <input type="hidden" name="fee_id" id="modal-fee-id">
+                <div class="form-group">
+                    <label>Payment Mode</label>
+                    <select name="payment_mode" required>
+                        <option value="Online">Online Transfer</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="DD">Demand Draft</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closePayModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm & Pay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openPayModal(feeId, feeType, amount) {
+            document.getElementById('modal-fee-id').value = feeId;
+            document.getElementById('modal-fee-type').textContent = feeType;
+            document.getElementById('modal-amount').textContent = parseFloat(amount).toLocaleString('en-IN', {minimumFractionDigits: 2});
+            document.getElementById('payModal').classList.add('active');
+        }
+        function closePayModal() {
+            document.getElementById('payModal').classList.remove('active');
+        }
+        document.getElementById('payModal').addEventListener('click', function(e) {
+            if (e.target === this) closePayModal();
+        });
+    </script>
+</body>
+</html>
