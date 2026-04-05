@@ -1,0 +1,255 @@
+================================================================
+   SCHOOL FEE MANAGEMENT SYSTEM — LOCAL SETUP GUIDE
+================================================================
+
+Follow every step in order. Do not skip any step.
+Root MySQL password used in this project: 311425
+
+----------------------------------------------------------------
+STEP 1 — DOWNLOAD AND INSTALL PYTHON
+----------------------------------------------------------------
+1. Go to https://www.python.org/downloads/
+2. Click "Download Python 3.x.x" (latest version)
+3. Run the installer
+4. IMPORTANT: Check the box that says "Add Python to PATH"
+   before clicking Install Now
+5. Click Install Now and wait for it to finish
+6. Open Command Prompt and type:
+      python --version
+   You should see something like: Python 3.12.x
+
+
+----------------------------------------------------------------
+STEP 2 — DOWNLOAD AND INSTALL MYSQL
+----------------------------------------------------------------
+1. Go to https://dev.mysql.com/downloads/installer/
+2. Download "MySQL Installer for Windows"
+3. Run the installer
+4. Choose "Developer Default" setup type and click Next
+5. Keep clicking Next until you reach "Accounts and Roles"
+6. Set the root password as:   311425
+   (Remember this — it is used in the project)
+7. Keep clicking Next and then Execute/Finish
+8. MySQL is now installed
+
+
+----------------------------------------------------------------
+STEP 3 — START MYSQL SERVICE
+----------------------------------------------------------------
+1. Right click on the Start Menu button
+2. Click "Windows PowerShell (Admin)" or "Terminal (Admin)"
+3. Type this and press Enter:
+      net start MySQL84
+4. You should see:
+      The MySQL84 service was started successfully.
+
+NOTE: You need to do this every time you restart your PC
+      before running the project.
+
+
+----------------------------------------------------------------
+STEP 4 — CREATE THE DATABASE
+----------------------------------------------------------------
+1. Open PowerShell (does not need to be Admin this time)
+2. Type this and press Enter:
+      & "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p
+3. It will ask: Enter password:
+   Type:   311425   and press Enter
+4. You will see the mysql> prompt
+5. Type this and press Enter:
+      CREATE DATABASE school_fees;
+6. You should see:
+      Query OK, 1 row affected
+7. Type exit and press Enter to close MySQL
+
+
+----------------------------------------------------------------
+STEP 5 — DOWNLOAD THE PROJECT
+----------------------------------------------------------------
+1. Go to:
+   https://github.com/Fouziya-thahasin/School-fees-management-system
+2. Click the green "Code" button
+3. Click "Download ZIP"
+4. Extract the ZIP file to any folder
+   For example: C:\Users\YourName\Desktop\school_fees
+
+
+----------------------------------------------------------------
+STEP 6 — OPEN THE PROJECT IN VS CODE
+----------------------------------------------------------------
+1. Download VS Code from https://code.visualstudio.com if not installed
+2. Open VS Code
+3. Click File → Open Folder
+4. Select the extracted school_fees folder
+5. Open the terminal inside VS Code by pressing:
+      Ctrl + ` (backtick key, above the Tab key)
+
+
+----------------------------------------------------------------
+STEP 7 — NAVIGATE TO THE PROJECT FOLDER
+----------------------------------------------------------------
+In the VS Code terminal, type:
+      cd path\to\school_fees
+
+For example if you extracted to Desktop:
+      cd C:\Users\YourName\Desktop\school_fees
+
+To confirm you are in the right folder, type:
+      dir
+You should see app.py and requirements.txt listed.
+
+
+----------------------------------------------------------------
+STEP 8 — INSTALL PYTHON PACKAGES
+----------------------------------------------------------------
+In the VS Code terminal, type:
+      pip install -r requirements.txt
+
+Wait for all packages to finish installing.
+You will see "Successfully installed" at the end.
+
+Packages that will be installed:
+   - Flask          (web framework)
+   - Flask-SQLAlchemy (database ORM)
+   - PyMySQL        (MySQL connector for Python)
+   - ReportLab      (PDF generation)
+   - cryptography   (required by PyMySQL)
+
+
+----------------------------------------------------------------
+STEP 9 — SET THE MYSQL PASSWORD IN app.py
+----------------------------------------------------------------
+1. Open app.py in VS Code
+2. Find these lines near the top (around line 16):
+
+      DB_USER = 'root'
+      DB_PASSWORD = 'your_mysql_password'
+      DB_HOST = 'localhost'
+      DB_PORT = '3306'
+      DB_NAME = 'school_fees'
+
+3. Change DB_PASSWORD to:
+      DB_PASSWORD = '311425'
+
+4. Save the file (Ctrl + S)
+
+
+----------------------------------------------------------------
+STEP 10 — RUN THE APPLICATION
+----------------------------------------------------------------
+In the VS Code terminal, type:
+      python app.py
+
+You should see output like:
+      * Running on http://127.0.0.1:5000
+      * Debug mode: on
+
+
+----------------------------------------------------------------
+STEP 11 — OPEN IN BROWSER
+----------------------------------------------------------------
+1. Open any browser (Chrome, Edge, Firefox)
+2. Go to:
+      http://127.0.0.1:5000
+3. You will see the Greenfield School Fee Management homepage
+
+
+----------------------------------------------------------------
+STEP 12 — LOGIN AND TEST
+----------------------------------------------------------------
+
+ADMIN LOGIN:
+   Go to Admin Panel
+   Username:  admin
+   Password:  admin123
+
+FIRST THING TO DO AS ADMIN:
+   1. Click on Students tab
+   2. Click + Add Student
+   3. Fill in the details:
+         Student ID : STU001
+         Name       : (any name)
+         Email      : (any email)
+         Password   : student123
+         Grade      : 10
+         Section    : A
+   4. Click Add Student
+
+   5. Click on Fee Structure tab
+   6. Click + Add Fee
+   7. Fill in:
+         Grade         : 10
+         Fee Type      : Tuition Fee
+         Amount        : 5000
+         Due Date      : 31 July 2024
+         Academic Year : 2024-25
+   8. Click Add Fee
+
+STUDENT LOGIN:
+   Go back to Home → Student Portal
+   Student ID : STU001
+   Password   : student123
+
+   You will see the fee listed.
+   Click Pay Now → select payment mode → Confirm & Pay
+   Then click the Receipt button to download the PDF.
+
+
+----------------------------------------------------------------
+COMMON ERRORS AND FIXES
+----------------------------------------------------------------
+
+ERROR: "Can't connect to MySQL server"
+FIX:   MySQL service is not running. Open PowerShell as Admin and run:
+          net start MySQL84
+
+ERROR: "Access denied for user root"
+FIX:   Wrong password in app.py. Make sure DB_PASSWORD = '311425'
+
+ERROR: "No module named flask"
+FIX:   Packages not installed. Run:
+          pip install -r requirements.txt
+
+ERROR: "python is not recognized"
+FIX:   Python not added to PATH. Reinstall Python and check
+       "Add Python to PATH" during installation.
+
+ERROR: "Table doesn't exist"
+FIX:   Database not created. Go back to Step 4 and create it.
+
+ERROR: git push says "src refspec main does not match"
+FIX:   Run these commands one by one:
+          git add .
+          git commit -m "Initial commit"
+          git branch -M main
+          git push -u origin main
+
+
+----------------------------------------------------------------
+TO STOP THE APPLICATION
+----------------------------------------------------------------
+In the VS Code terminal, press:
+      Ctrl + C
+
+
+----------------------------------------------------------------
+TO START AGAIN AFTER RESTARTING YOUR PC
+----------------------------------------------------------------
+1. Open PowerShell as Admin and run:
+      net start MySQL84
+2. Open VS Code → open the school_fees folder
+3. Open terminal and run:
+      python app.py
+4. Go to http://127.0.0.1:5000
+
+
+================================================================
+   DEFAULT CREDENTIALS SUMMARY
+================================================================
+
+   Admin Username  :  admin
+   Admin Password  :  admin123
+   MySQL Password  :  311425
+   App URL         :  http://127.0.0.1:5000
+
+================================================================
